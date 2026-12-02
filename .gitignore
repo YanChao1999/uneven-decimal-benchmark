@@ -39,7 +39,7 @@ paper/*.log
 paper/*.out
 paper/*.synctex.gz
 paper/*.toc
-paper/main.pdf
+# paper/main.pdf is tracked so readers can open the compiled draft without TeX.
 
 # OS / editor
 .DS_Store

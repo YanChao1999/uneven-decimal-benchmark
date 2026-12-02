@@ -23,7 +23,7 @@ sampling:
   n_samples: 1
   seed: 0
   # Reasoner / flash / v4-pro spend budget on hidden reasoning_content first.
-  max_tokens: 2048
+  max_tokens: 256
 
 dry_run: false
 rasp_report: experiments/results/grid_large_multi/rasp_difficulty.json

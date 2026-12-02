@@ -13,33 +13,56 @@ models:
     max_tokens: 1024
 
   # DeepSeek (OpenAI-compatible). Set DEEPSEEK_API_KEY.
-  # API catalog currently lists deepseek-flash / deepseek-v4-pro;
-  # chat / reasoner / coder remain usable aliases on this account.
+  # Thinking OFF for all entries — task is decimal align + carry, not CoT.
+  # Docs: https://api-docs.deepseek.com/guides/thinking_mode
+  # max_tokens kept small: answer is a single FINAL_ANSWER line.
   deepseek-flash:
     provider: deepseek
     model: deepseek-flash
-    # Hidden reasoning_content consumes completion budget before visible answer.
-    max_tokens: 2048
+    thinking: disabled
+    max_tokens: 256
+
+  deepseek-flash-nothink:
+    provider: deepseek
+    model: deepseek-flash
+    thinking: disabled
+    max_tokens: 256
 
   deepseek-v4-pro:
     provider: deepseek
     model: deepseek-v4-pro
-    max_tokens: 4096
+    thinking: disabled
+    max_tokens: 256
+
+  deepseek-v4-pro-nothink:
+    provider: deepseek
+    model: deepseek-v4-pro
+    thinking: disabled
+    max_tokens: 256
 
   deepseek-chat:
     provider: deepseek
     model: deepseek-chat
-    max_tokens: 1024
+    thinking: disabled
+    max_tokens: 256
 
   deepseek-reasoner:
     provider: deepseek
     model: deepseek-reasoner
-    max_tokens: 2048
+    thinking: disabled
+    max_tokens: 256
+
+  deepseek-reasoner-nothink:
+    provider: deepseek
+    model: deepseek-reasoner
+    thinking: disabled
+    max_tokens: 256
 
   deepseek-coder:
     provider: deepseek
     model: deepseek-coder
-    max_tokens: 1024
+    thinking: disabled
+    max_tokens: 256
 
   # Cursor OpenAI-compatible gateway. Set CURSOR_API_KEY and CURSOR_BASE_URL.
   # Adjust `model` to whatever id your Cursor endpoint expects.
@@ -76,6 +99,13 @@ models:
     provider: ollama
     model: qwen2.5:7b
     approx_params_b: 7.0
+    max_tokens: 1024
+
+  # Optional larger local model — pull with `ollama pull qwen2.5:14b` (~9GB).
+  ollama-qwen2.5-14b:
+    provider: ollama
+    model: qwen2.5:14b
+    approx_params_b: 14.0
     max_tokens: 1024
 
   ollama-llama3.2-3b:

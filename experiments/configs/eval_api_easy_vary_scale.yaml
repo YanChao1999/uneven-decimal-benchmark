@@ -18,7 +18,7 @@ sampling:
   temperatures: [0.0]
   n_samples: 1
   seed: 0
-  max_tokens: 512
+  max_tokens: 256
 
 dry_run: false
 rasp_report: experiments/results/api_easy_vary_scale/rasp_difficulty.json

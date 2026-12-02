@@ -5,9 +5,12 @@
 \usepackage{graphicx}
 \usepackage{hyperref}
 \usepackage{amsmath}
+\usepackage{amssymb}
+\usepackage{multirow}
+\usepackage{xcolor}
 
-\title{Two-Factor RASP Budgets for Uneven Decimal Chain Sums\\
-\large Alignment $\times$ Carry Clusters, Depth/Head Lower Bounds, and Dual Eval Axes}
+\title{A Diagnostic Benchmark for Uneven Decimal Chain Sums:\\
+\large Controllable $F \times \rho(C) \times N$ Difficulty, Relative Trends, and Thinking Controls}
 \author{YAN Chao}
 \date{}
 
@@ -15,119 +18,393 @@
 \maketitle
 
 \begin{abstract}
-I factor decimal chain-sum difficulty into two \emph{independent} axes:
-\textbf{decimal-point alignment} (fractional unevenness) and \textbf{carry-chain degree}.
-Their Cartesian product yields sample clusters $\{A_i\times C_j\}$.
-For each cluster I write a specialized RASP program and derive
-\emph{minimum depth} and \emph{minimum head} budgets---Transformer-native resource
-lower bounds for a faithful align$\to$digitwise-add$\to$carry algorithm.
-I then evaluate open models along two complementary trends:
-(1)~\textbf{fixed model, vary clusters}; (2)~\textbf{fixed clusters, vary scale}.
-I only claim relative difficulty trends and error-type correlations with these budgets,
-helping separate architectural constraints from training-distribution effects.
+We release a \emph{diagnostic} benchmark for decimal chain summation with three
+orthogonal, length-normalized factors: fractional length~$F$, carry density
+$\rho(C)$, and chain length~$N$. Alignment unevenness~$A$ is evaluated as a
+\emph{secondary} contrast, not as the primary grid.
+Labels are exact (Python decimals + Lean $n/10^{k}$ checks); models answer
+without tools. On a systematic $3{\times}4{\times}5$ density grid (720 items,
+9~models, thinking off), accuracy falls monotonically in $F$ and~$N$; $\rho$ is
+partially ordered. Cross-model Spearman correlations on the 60-cluster ranking
+are high ($\rho_{s}\!\in\![0.74,0.97]$). Disabling thinking collapses hard-$F$
+accuracy (DeepSeek-flash hard30: $0.98\!\to\!0.20$), exposing ceiling effects under
+hidden CoT. A secondary structural-carry sweep with \textbf{Qwen2.5-7B} shows
+consecutive LSB \texttt{chain} is hardest among carry modes ($0.228$ vs.\
+$0.33$--$0.38$). We claim relative difficulty and error--budget correlations---not
+absolute capability forecasts or a general arithmetic leaderboard.
 \end{abstract}
 
 \section{Introduction}
 
-Failures on place-value arithmetic are often blamed on missing similar pretraining
-examples. RASP~\cite{weiss2021rasp} offers a second account: even ideal data must be
-executed under Transformer-native limits on depth (sequential carry) and attention
-patterns (alignment selects).
+Place-value arithmetic failures are often attributed to missing pretraining
+coverage. An alternative account is algorithmic: Transformers must realize
+align$\to$digitwise-add$\to$carry under limited depth and attention
+patterns~\cite{weiss2021rasp}. A useful diagnostic therefore needs
+\emph{controllable} difficulty axes that isolate those stages, exact labels, and
+evaluation conditions that do not hide the computation in unobserved reasoning
+tokens.
 
-\paragraph{Design.}
-I split difficulty into orthogonal factors $A$ (alignment) and $C$ (carry degree),
-build independent clusters $A_iC_j$, and for each cluster instantiate a RASP sketch
-to read off $\mathrm{depth}_{\min}$ and $\mathrm{heads}_{\min}$.
-I then test whether real models track those predictions on two axes---within a model
-across clusters, and across scales on fixed clusters.
+\paragraph{Mainline.}
+This paper centers the factorial grid
+\[
+F \;\times\; \rho(C) \;\times\; N,
+\]
+where $F$ is fractional digit length, $\rho(C)$ is the fraction of fractional
+places that emit a carry (spread layout, not confounded with~$F$), and $N$ is
+the number of addends. Alignment $A$ (aligned vs.\ uneven fractional lengths)
+appears only as a secondary $A{\times}C$ experiment on an easier slice.
 
-\paragraph{Scope.}
-I only claim relative orders and error-type correlations---not absolute accuracy
-forecasts, and not that models have ``learned'' alignment/carry as concepts.
+\paragraph{Contribution boundary.}
+We contribute a \textbf{diagnostic benchmark} and evidence that
+(i)~$F$ and~$N$ induce stable, cross-model difficulty orderings;
+(ii)~$\rho$ is a weaker but often monotone axis;
+(iii)~thinking on/off qualitatively changes the measured curve.
+We do \emph{not} claim a new SOTA arithmetic model, absolute accuracy
+prediction from RASP budgets, or that models ``learn'' carry as a concept.
 
 \section{Method}
 
-\subsection{Factors and clusters}
+\subsection{Factors}
 \begin{itemize}
-  \item $A_0$: equal fractional lengths (alignment trivial).
-  \item $A_1$: uneven fractional lengths (dynamic place binding).
-  \item $C_0$: carry-sparse digit bias (short carry runs).
-  \item $C_1$: carry-dense digit bias (long carry runs).
+  \item $F\in\{4,6,8\}$: fixed fractional length (aligned $A{=}0$ on the main grid).
+  \item $\rho\in\{0,0.25,0.5,1.0\}$: length-normalized carry density
+        $\rho=\#\{\text{frac places that carry}\}/F$, \texttt{spread} layout.
+  \item $N\in\{2,3,4,6,8\}$: chain length (number of addends).
 \end{itemize}
-Clusters: $A_0C_0$, $A_0C_1$, $A_1C_0$, $A_1C_1$ (and extensible grids).
+Cartesian product: 60~clusters $\times$ 12~items $=720$ examples
+(\texttt{dataset\_factorial\_grid\_carry\_density}).
+Secondary $A$: clusters $A_{0}C_{0},A_{1}C_{0},A_{0}C_{1},A_{1}C_{1}$ on an easier
+3-addend slice ($n{=}50$/cluster).
 
-\subsection{Per-cluster RASP $\Rightarrow$ depth/head budgets}
-Shared stages: align (if $A_1$), digitwise \texttt{zipmap}, carry scan.
-Cluster-specific programs omit or deepen stages; I report
-\begin{align*}
-\mathrm{depth}_{\min}
-&\gtrsim \mathrm{depth}_{\mathrm{align}}(A)
-  + 1_{\mathrm{digitwise}}
-  + \mathrm{depth}_{\mathrm{carry}}(C,\widehat{\mathrm{run}}), \\
-\mathrm{heads}_{\min}
-&\gtrsim \#\{\text{distinct select patterns: dot, length, zipmap, pred-carry}\}.
-\end{align*}
-Predicted easy$\to$hard order typically $A_0C_0 \prec A_1C_0 \prec A_0C_1 \prec A_1C_1$
-(exact order follows measured budgets on the generated set).
-
-\subsection{Evaluation axes}
-\begin{enumerate}
-  \item \textbf{Fixed model, vary clusters:} does accuracy fall / error mass shift as
-        $\mathrm{depth}_{\min},\mathrm{heads}_{\min}$ rise?
-  \item \textbf{Fixed clusters, vary scale:} do larger models preserve the same relative
-        cluster order while lifting absolute accuracy?
-\end{enumerate}
-Local Ollama pilots ($\approx$1.5--3B) precede larger open/API sweeps on the same JSONL.
-Labels: Python exact decimals + Lean $n/10^k$ checks.
+\subsection{Labels and protocol}
+Gold sums: exact decimal arithmetic; Lean verifies rational $n/10^{k}$
+representations. Prompts forbid tools. DeepSeek API runs use
+\texttt{thinking:\{type:disabled\}} unless otherwise noted; local Ollama models
+have no hidden CoT channel. Decoding budget: $\texttt{max\_tokens}{=}256$.
 
 \subsection{Metrics}
-Exact match; error taxonomy; axis summaries in \texttt{aggregate.json}
-(\texttt{fixed\_model\_vary\_clusters}, \texttt{fixed\_cluster\_vary\_models});
-join with RASP budgets in \texttt{rasp\_scale\_join.json}.
+Exact-match accuracy with Wilson 95\% intervals. Marginal trends pool over the
+other factors. Cluster-order agreement: Spearman $\rho_{s}$ over the 60-cluster
+accuracy vectors. Error taxonomy (carry / alignment / format) is reported in
+aggregates for secondary analyses.
 
-\section{Results}
+\section{Systematic results ($F\times\rho\times N$, thinking off)}
+
+Nine models $\times$ 720 items (6480 judgments). Overall accuracy and Wilson
+intervals are in Table~\ref{tab:overall}; API models sit near $0.88$--$0.94$,
+while $1.5$--$7$B open models span $0.10$--$0.47$.
 
 \begin{table}[t]
 \centering
-\caption{Placeholder: cluster accuracies for one fixed model.}
-\label{tab:fixed-model}
-\begin{tabular}{lcccc}
+\caption{Overall accuracy on the density grid (720 items, thinking off).
+Wilson 95\% CI.}
+\label{tab:overall}
+\begin{tabular}{lrrr}
 \toprule
-Model & $A_0C_0$ & $A_1C_0$ & $A_0C_1$ & $A_1C_1$ \\
+Model & Correct & Acc. & 95\% CI \\
 \midrule
-Ollama $\approx$3B & -- & -- & -- & -- \\
+DS-v4-pro   & 679/720 & 0.943 & $[0.924,0.958]$ \\
+DS-chat     & 637/720 & 0.885 & $[0.859,0.906]$ \\
+DS-flash    & 633/720 & 0.879 & $[0.853,0.901]$ \\
+DS-reasoner & 630/720 & 0.875 & $[0.849,0.897]$ \\
+Qwen2.5-7B  & 340/720 & 0.472 & $[0.436,0.509]$ \\
+Llama3.2-3B & 178/720 & 0.247 & $[0.217,0.280]$ \\
+Qwen2.5-3B  & 169/720 & 0.235 & $[0.205,0.267]$ \\
+Qwen2.5-1.5B& 127/720 & 0.176 & $[0.150,0.206]$ \\
+Gemma2-2B   &  74/720 & 0.103 & $[0.083,0.127]$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Marginal trends}
+Tables~\ref{tab:marg-F}--\ref{tab:marg-N} and Figure~\ref{fig:marginals} summarize
+marginal accuracy; Figure~\ref{fig:matrix7b} expands the open $7$B reference into
+the full $F\times\rho\times N$ cell matrix. \textbf{$F$ and $N$ are consistently
+hard}: every listed model drops as $F:4\!\to\!8$ and as $N:2\!\to\!8$.
+\textbf{$\rho$ is partial}: chat/flash decline $0\!\to\!1$; open $1.5$--$3$B models
+collapse mainly at $\rho{=}1$; Qwen2.5-7B is nearly flat in~$\rho$; v4-pro is
+non-monotone at $\rho{=}1$.
+
+\begin{table}[t]
+\centering
+\caption{Marginal accuracy (\%) by fractional length $F$ (pooled over $\rho,N$).}
+\label{tab:marg-F}
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{lccc}
+\toprule
+Model & $F{=}4$ & $F{=}6$ & $F{=}8$ \\
+\midrule
+Qwen2.5-1.5B & 25.4 & 18.8 & 8.8 \\
+Qwen2.5-3B   & 32.1 & 22.1 & 16.2 \\
+Qwen2.5-7B   & 55.8 & 45.0 & 40.8 \\
+Llama3.2-3B  & 31.7 & 23.8 & 18.8 \\
+Gemma2-2B    & 20.0 & 8.3 & 2.5 \\
+DS-chat      & 97.9 & 90.8 & 76.7 \\
+DS-flash     & 98.8 & 89.6 & 75.4 \\
+DS-reasoner  & 97.9 & 88.8 & 75.8 \\
+DS-v4-pro    & 100.0 & 92.5 & 90.4 \\
 \bottomrule
 \end{tabular}
 \end{table}
 
 \begin{table}[t]
 \centering
-\caption{Placeholder: scale sweep on fixed clusters (relative order).}
-\label{tab:fixed-clusters}
+\caption{Marginal accuracy (\%) by carry density $\rho$ (pooled over $F,N$).}
+\label{tab:marg-C}
+\setlength{\tabcolsep}{4pt}
 \begin{tabular}{lcccc}
 \toprule
-Scale & $A_0C_0$ & $A_1C_0$ & $A_0C_1$ & $A_1C_1$ \\
+Model & $\rho{=}0$ & $0.25$ & $0.5$ & $1.0$ \\
 \midrule
-1.5B / 2B / 3B & -- & -- & -- & -- \\
+Qwen2.5-1.5B & 25.0 & 21.7 & 20.0 & 3.9 \\
+Qwen2.5-3B   & 33.9 & 24.4 & 26.7 & 8.9 \\
+Qwen2.5-7B   & 46.7 & 48.3 & 49.4 & 44.4 \\
+Llama3.2-3B  & 32.2 & 31.1 & 28.9 & 6.7 \\
+Gemma2-2B    & 13.3 & 8.3 & 12.8 & 6.7 \\
+DS-chat      & 95.6 & 91.1 & 87.8 & 79.4 \\
+DS-flash     & 95.0 & 90.6 & 87.2 & 78.9 \\
+DS-reasoner  & 94.4 & 91.1 & 87.8 & 76.7 \\
+DS-v4-pro    & 98.3 & 95.0 & 88.9 & 95.0 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{table}[t]
+\centering
+\caption{Marginal accuracy (\%) by chain length $N$ (pooled over $F,\rho$).}
+\label{tab:marg-N}
+\setlength{\tabcolsep}{3.5pt}
+\begin{tabular}{lccccc}
+\toprule
+Model & $N{=}2$ & $3$ & $4$ & $6$ & $8$ \\
+\midrule
+Qwen2.5-1.5B & 61.8 & 22.9 & 3.5 & 0.0 & 0.0 \\
+Qwen2.5-3B   & 73.6 & 32.6 & 9.7 & 0.7 & 0.7 \\
+Qwen2.5-7B   & 99.3 & 88.9 & 43.1 & 4.9 & 0.0 \\
+Llama3.2-3B  & 70.8 & 45.8 & 6.9 & 0.0 & 0.0 \\
+Gemma2-2B    & 42.4 & 7.6 & 1.4 & 0.0 & 0.0 \\
+DS-chat      & 100.0 & 100.0 & 96.5 & 81.2 & 64.6 \\
+DS-flash     & 100.0 & 98.6 & 95.8 & 79.9 & 65.3 \\
+DS-reasoner  & 100.0 & 98.6 & 97.2 & 77.8 & 63.9 \\
+DS-v4-pro    & 100.0 & 99.3 & 99.3 & 95.1 & 77.8 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\textwidth]{figures/fig_marginals.pdf}
+\caption{Marginal accuracy vs.\ $F$, $\rho$, and $N$ for selected models
+(thinking off; Wilson 95\% CI). \textbf{Qwen2.5-7B} is drawn thicker (diamonds)
+as the open-model reference; shared legend above the panels.}
+\label{fig:marginals}
+\end{figure}
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\textwidth]{figures/fig_matrix_7b.pdf}
+\caption{Qwen2.5-7B on the density grid: full $F\times\rho\times N$ accuracy
+matrix (cell $=$ exact-match rate over 12 items). Columns are chain length~$N$;
+rows are carry density~$\rho$; panels fix fractional length~$F\in\{4,6,8\}$.
+Darker $=$ higher accuracy; the $N$ cliff is visible in every panel.}
+\label{fig:matrix7b}
+\end{figure}
+
+\subsection{Cluster-order correlation}
+Spearman $\rho_{s}$ on the 60-cluster accuracy ranking
+(Table~\ref{tab:spearman}) is high across open and API models
+($0.74$--$0.97$), including Qwen-1.5B vs.\ 7B ($\rho_{s}{=}0.80$) and
+chat vs.\ flash ($\rho_{s}{=}0.97$). Relative cluster difficulty is therefore
+a stable diagnostic signal even when absolute accuracy differs by large
+margins.
+
+\begin{table}[t]
+\centering
+\caption{Spearman $\rho_{s}$ between models on 60-cluster accuracy rankings.}
+\label{tab:spearman}
+\begin{tabular}{lcc}
+\toprule
+Pair & $n$ clusters & $\rho_{s}$ \\
+\midrule
+Qwen2.5-1.5B -- Qwen2.5-7B & 60 & 0.797 \\
+Qwen2.5-7B -- DS-chat      & 60 & 0.756 \\
+Qwen2.5-3B -- Llama3.2-3B  & 60 & 0.881 \\
+DS-chat -- DS-flash        & 60 & 0.970 \\
+DS-flash -- DS-v4-pro      & 60 & 0.740 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{Thinking on/off (primary contrast)}
+
+Hidden reasoning can mask the same grid. On the density-720 set
+(Table~\ref{tab:thinking}, Figure~\ref{fig:thinking}), enabling thinking lifts
+flash/reasoner/v4-pro near ceiling ($0.99$--$1.00$) while chat (no hidden channel
+in our logs) is essentially unchanged. On the hard-$F$ slice
+($F\!\le\!30$, 270 items), flash collapses from $0.978$
+($[0.952,0.990]$, hidden rate $100\%$) with thinking on to $0.200$
+($[0.157,0.252]$, hidden rate $0\%$) with thinking off---a necessary control for
+any claim about raw chain-sum competence.
+
+\begin{table}[t]
+\centering
+\caption{Thinking on vs.\ off. Density grid: 720 items. Hard30: DeepSeek-flash only.}
+\label{tab:thinking}
+\begin{tabular}{llcccc}
+\toprule
+Setting & Model & Acc$_{\mathrm{on}}$ & CI$_{\mathrm{on}}$ & Acc$_{\mathrm{off}}$ & CI$_{\mathrm{off}}$ \\
+\midrule
+Density720 & flash    & 1.000 & $[0.995,1.000]$ & 0.879 & $[0.853,0.901]$ \\
+Density720 & reasoner & 0.999 & $[0.992,1.000]$ & 0.875 & $[0.849,0.897]$ \\
+Density720 & v4-pro   & 0.990 & $[0.980,0.995]$ & 0.943 & $[0.924,0.958]$ \\
+Density720 & chat     & 0.867 & $[0.840,0.890]$ & 0.885 & $[0.859,0.906]$ \\
+Hard30     & flash    & 0.978 & $[0.952,0.990]$ & 0.200 & $[0.157,0.252]$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\textwidth]{figures/fig_thinking.pdf}
+\caption{Thinking on/off contrast. Left: density-720 for four DeepSeek
+variants. Right: flash on the hard30 slice ($F\le 30$). Error bars: Wilson
+95\% CI.}
+\label{fig:thinking}
+\end{figure}
+
+\section{Secondary experiment: alignment $A$}
+
+On the easier $A{\times}C$ slice (50/cluster; Table~\ref{tab:A}), open models
+generally prefer $A_{0}C_{0}$ and degrade under high carry ($C_{1}$) and/or
+uneven alignment ($A_{1}$), but the $A$ vs.\ $C$ ranking is model-dependent
+(e.g., Qwen-3B: $A_{0}C_{0}\succ A_{1}C_{0}\succ A_{1}C_{1}\succ A_{0}C_{1}$;
+Llama-3B: $A_{0}C_{0}\succ A_{0}C_{1}\succ A_{1}C_{0}\succ A_{1}C_{1}$).
+DeepSeek-chat saturates this slice ($\ge 0.98$). We therefore keep $A$ as a
+secondary diagnostic rather than folding it into the primary $F\times\rho\times N$
+grid (where $A{=}0$ removes the confound).
+
+\begin{table}[t]
+\centering
+\caption{Secondary $A{\times}C$ accuracies (\%; 50 items/cluster). Easy slice.}
+\label{tab:A}
+\begin{tabular}{lcccc}
+\toprule
+Model & $A_{0}C_{0}$ & $A_{1}C_{0}$ & $A_{0}C_{1}$ & $A_{1}C_{1}$ \\
+\midrule
+Llama3.2-3B   & 94 & 46 & 74 & 28 \\
+Qwen2.5-3B    & 86 & 60 & 42 & 38 \\
+Qwen2.5-1.5B  & 54 & 60 & 10 & 16 \\
+Gemma2-2B     & 52 & 38 & 4 & 4 \\
+DS-chat       & 100 & 100 & 100 & 98 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{Structural carry with Qwen2.5-7B}
+\label{sec:struct7b}
+
+Beyond density~$\rho$, we evaluate a structural-$C$ grid on the same $F\times N$
+skeleton: none / isolated / odd-places / consecutive LSB \texttt{chain}
+($720$ items; local \textbf{Qwen2.5-7B}, thinking N/A). Overall accuracy is
+$0.321$ ($231/720$). Table~\ref{tab:struct7b} shows \texttt{chain} is clearly
+hardest ($0.228$, Wilson $[0.173,0.294]$), while none / isolated / odd-places
+sit at $0.33$--$0.38$. The $N$ cliff persists under every structure
+($N{=}2\!:\!0.81$ $\to$ $N{=}8\!:\!0.02$), including \texttt{chain}
+($N{=}2\!:\!0.61$ $\to$ $N{\ge}6\!:\!0$). Consecutive carry runs therefore add
+difficulty beyond density alone, but do not replace chain-length as the dominant
+axis for this $7$B open model.
+
+\begin{table}[t]
+\centering
+\caption{Qwen2.5-7B on the structural-$C$ grid (720 items). Marginal accuracy
+by carry mode and by~$N$.}
+\label{tab:struct7b}
+\begin{tabular}{lccc}
+\toprule
+Axis / level & Correct & Acc. & 95\% CI \\
+\midrule
+Overall & 231/720 & 0.321 & $[0.288,0.356]$ \\
+\midrule
+$C$: none & 59/180 & 0.328 & $[0.263,0.399]$ \\
+$C$: isolated & 62/180 & 0.344 & $[0.279,0.416]$ \\
+$C$: odd-places & 69/180 & 0.383 & $[0.315,0.456]$ \\
+$C$: \textbf{chain} & 41/180 & 0.228 & $[0.173,0.294]$ \\
+\midrule
+$N{=}2$ & 117/144 & 0.812 & $[0.741,0.867]$ \\
+$N{=}3$ & 76/144 & 0.528 & $[0.447,0.607]$ \\
+$N{=}4$ & 30/144 & 0.208 & $[0.150,0.282]$ \\
+$N{=}6$ & 5/144 & 0.035 & $[0.015,0.079]$ \\
+$N{=}8$ & 3/144 & 0.021 & $[0.007,0.060]$ \\
 \bottomrule
 \end{tabular}
 \end{table}
 
 \section{Discussion}
-Agreement with budget-ranked cluster order on both axes supports architecture-linked
-difficulty. Absolute gains with scale without order changes suggest capacity lifts the
-curve while the Transformer bottleneck shape remains. Order breaks localized to $A$ or
-$C$ isolate alignment vs.\ carry-stage failures---useful beyond ``not enough similar data.''
+
+Evidence-aligned takeaways: (1)~report $F$ and $N$ as primary monotone axes;
+(2)~treat $\rho$ as a density probe with model-dependent monotonicity;
+(3)~always publish thinking on/off when the API admits hidden CoT;
+(4)~use cluster-rank Spearman, not only overall accuracy, to compare models;
+(5)~scope claims as diagnostic relative difficulty, suitable for workshop /
+Findings-style venues rather than a general leaderboard paper.
+
+\paragraph{$N$-curve shapes.}
+Open $1.5$--$7$B models show \emph{cliff} failures in $N$ (near-perfect at
+$N{=}2$--$3$, collapse by $N{\ge}4$--$6$), while API models decay more
+gradually through $N{=}8$. This is a capacity effect, not a per-model data
+split: every model sees the same 60 clusters.
+
+\paragraph{What $N$ is not.}
+On the main density grid, $N$ is the number of addends. Carry pattern is
+\texttt{density}+\texttt{spread}, \emph{not} the consecutive LSB
+\texttt{chain} structure mode (reserved for a secondary structural-$C$
+sweep). Still, $N$ is not a pure length knob: prompt length grows roughly
+linearly; composition depth is $N{-}1$ sequential adds; and at $N{\ge}6$ the
+\emph{realized} column density / carry-count drifts upward slightly relative
+to the target~$\rho$ (multi-addend column forcing is imperfect). Cliff vs.\
+soft $N$ curves should therefore be read as relative difficulty under this
+residual coupling, not as an isolated addend-count causal effect.
+
+\paragraph{Toward a scale$\times N$ coefficient (supplement).}
+A product law $\mathrm{Acc}=S\cdot X\cdot N$ is the wrong functional form
+(accuracy is bounded and cliffs are logistic). On open models with known
+parameter count~$S$, a logit interaction already fits the main-grid $N$
+marginals well:
+\[
+\mathrm{logit}(\mathrm{Acc})
+\;\approx\;
+a + b\log S + c\,N + d\,(\log S)\,N
+\quad(R^{2}\!\approx\!0.90),
+\]
+with negative $c,d$ (longer chains hurt; the hurt is only partially offset by
+scale). Empirically the half-accuracy chain length $N_{50}$ rises with~$S$
+along the Qwen ladder. The fixed-$(F{=}6,\rho{=}0.5)$ extended-$N$ probe
+confirms open-model $N_{50}\!\approx\!3.0/3.2/4.2$ for $1.5$B/$3$B/$7$B
+(floor by $N{\ge}6$), while DeepSeek APIs give
+$N_{50}\!\approx\!9.8$--$10.5$ (chat~$10.0$, flash~$9.8$, v4-pro~$10.5$),
+with all three near floor by $N{=}16$. We treat $N_{50}(S)$ as a
+\emph{diagnostic coefficient}, not a universal scaling law.
+
+RASP depth/head sketches remain useful \emph{annotations} of why $N$ and long
+carry runs should hurt, but we do not treat them as calibrated predictors of
+absolute accuracy on this release.
 
 \section{Limitations}
-Budgets are faithful-RASP lower bounds, not Tracr-certified circuits. Early pilots use
-small local models and smoke-sized clusters.
+Main grid fixes $A{=}0$; $A$ results are on an easier slice. Density uses
+\texttt{spread} layout; structural-$C$ (\S\ref{sec:struct7b}) is secondary and
+currently reported for Qwen2.5-7B only. Thinking controls cover DeepSeek
+variants; local models lack an equivalent switch. Budgets are faithful-RASP
+lower bounds, not Tracr-certified circuits. Venue honesty: the contribution is
+a controlled diagnostic, not a broad capability advance.
 
 \section{Conclusion}
-By factoring alignment and carry into independent clusters, deriving per-cluster RASP
-depth/head budgets, and testing fixed-model vs.\ fixed-cluster trends, I obtain a
-diagnostic for whether Transformer constraints predict relative difficulty on uneven
-decimal chain sums.
+We reframe uneven-decimal chain sums as an $F\times\rho(C)\times N$ diagnostic
+benchmark with exact labels, systematic multi-model tables (Wilson CIs),
+cluster-order Spearman correlations, a mandatory thinking on/off contrast, and
+a Qwen2.5-7B structural-carry check (\texttt{chain} hardest). Alignment~$A$
+remains secondary. The intended use is to separate relative algorithmic
+difficulty from training-distribution anecdotes---within that contribution
+boundary.
 
 \bibliographystyle{plain}
 \bibliography{refs}

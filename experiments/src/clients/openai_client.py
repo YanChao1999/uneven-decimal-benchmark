@@ -23,6 +23,10 @@ class OpenAIClient:
         provider: str = "openai",
         timeout: float = 120.0,
         disable_tools: bool = True,
+        # DeepSeek thinking mode: None = provider default (often enabled);
+        # "disabled" removes hidden reasoning_content; "enabled" forces CoT.
+        thinking: str | None = None,
+        reasoning_effort: str | None = None,
     ) -> None:
         self.name = model
         self.provider = provider
@@ -33,6 +37,8 @@ class OpenAIClient:
         self.base_url = (base_url or env_base or default_base_url).rstrip("/")
         self.timeout = timeout
         self.disable_tools = disable_tools
+        self.thinking = thinking
+        self.reasoning_effort = reasoning_effort
 
     def complete(
         self,
@@ -53,6 +59,12 @@ class OpenAIClient:
         # Disable tools without sending an empty tools=[] (some providers 400 on that).
         if self.disable_tools:
             payload["tool_choice"] = "none"
+        # DeepSeek / OpenAI-compat thinking toggle
+        # (https://api-docs.deepseek.com/guides/thinking_mode).
+        if self.thinking is not None:
+            payload["thinking"] = {"type": str(self.thinking)}
+        if self.reasoning_effort is not None:
+            payload["reasoning_effort"] = str(self.reasoning_effort)
         if seed is not None:
             payload["seed"] = seed
         headers = {

@@ -62,6 +62,11 @@ def build_client(spec: dict[str, Any]) -> ModelClient:
             default_base_url=spec.get("base_url", "https://api.deepseek.com"),
             provider="deepseek",
             disable_tools=True,
+            timeout=float(spec.get("timeout", 600.0)),
+            # Default OFF: benchmark answers are short FINAL_ANSWER lines;
+            # hidden CoT burns tokens and confounds difficulty trends.
+            thinking=spec.get("thinking", "disabled"),
+            reasoning_effort=spec.get("reasoning_effort"),
         )
     if provider == "cursor":
         from experiments.src.clients.openai_client import OpenAIClient

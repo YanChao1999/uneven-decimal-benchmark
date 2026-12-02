@@ -1,18 +1,20 @@
 # uneven-decimal-benchmark
 
-Two **independent** difficulty factors for decimal chain sums:
+**Diagnostic** benchmark for decimal chain sums. Mainline difficulty grid:
 
-1. **Alignment (A)** — decimal-point / fractional unevenness (`A0` aligned, `A1` uneven)  
-2. **Carry-chain degree (C)** — carry density (`C0` low, `C1` high)
+\[
+F \times \rho(C) \times N
+\]
 
-Their product yields sample **clusters** (`A0C0` … `A1C1`). For each cluster we write a
-RASP program and estimate **min depth budget** and **min head budget**, then test open models
-on two axes:
+| Factor | Meaning | Levels (density grid) |
+|--------|---------|------------------------|
+| **F** | Fractional length | 4, 6, 8 |
+| **ρ(C)** | Carry density (`#carry places / F`, spread) | 0, 0.25, 0.5, 1.0 |
+| **N** | Chain length (# addends) | 2, 3, 4, 6, 8 |
 
-- **Fixed model → vary clusters**  
-- **Fixed clusters → vary model scale**
+**Alignment (A)** is a *secondary* experiment (`A0`/`A1` × carry), not folded into the primary grid (main grid keeps `A=0`).
 
-Scope: relative difficulty trends + error-type correlations (architecture vs training distribution).
+Scope: relative difficulty + cluster-order correlation + thinking on/off controls — not an absolute arithmetic leaderboard. Paper draft: `paper/main.tex` (stats in `paper/data/paper_stats.json`).
 
 ## Setup
 

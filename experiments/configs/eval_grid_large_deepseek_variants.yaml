@@ -17,8 +17,8 @@ sampling:
   temperatures: [0.0]
   n_samples: 1
   seed: 0
-  # flash / v4-pro / reasoner spend completion budget on reasoning_content first
-  max_tokens: 4096
+  # Short FINAL_ANSWER; thinking disabled for all DeepSeek entries
+  max_tokens: 256
 
 dry_run: false
 rasp_report: experiments/results/grid_large_deepseek_variants/rasp_difficulty.json

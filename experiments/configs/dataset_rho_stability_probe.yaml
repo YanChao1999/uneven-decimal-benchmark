@@ -1,0 +1,62 @@
+# Carry-density (ρ) stability probe — more samples, mid N, finer ρ grid.
+#
+# Motivation: main density grid uses only 12 items/cluster; ρ effects are weak
+# relative to N, so marginal ρ curves look noisy / non-monotone.
+#
+# Design:
+#   Fix A=0, spread layout.
+#   F ∈ {6, 8}, N ∈ {3, 4}  (above trivial N=2, below cliff N≥6 for open 7B)
+#   ρ ∈ {0, 0.25, 0.5, 0.75, 1.0}
+#   per_cluster_count = 40  → 2×2×5×40 = 800 examples
+#
+# Report: Acc(ρ) with Wilson CI; optional second seed via seed override.
+seed: 909
+output: experiments/data/dataset_rho_stability_probe.jsonl
+expand_factorial: true
+per_cluster_count: 40
+
+defaults:
+  int_digits_min: 1
+  int_digits_max: 2
+  allow_negative: false
+  aligned: true
+  alignment_level: 0
+
+factors:
+  frac:
+    F1: { level: 1, frac_digits: 6, frac_digits_min: 6, frac_digits_max: 6 }
+    F2: { level: 2, frac_digits: 8, frac_digits_min: 8, frac_digits_max: 8 }
+  carry:
+    C0:
+      level: 0
+      carry_structure: density
+      target_carry_density: 0.0
+      density_layout: spread
+      carry_bias: low
+    C1:
+      level: 1
+      carry_structure: density
+      target_carry_density: 0.25
+      density_layout: spread
+      carry_bias: moderate
+    C2:
+      level: 2
+      carry_structure: density
+      target_carry_density: 0.50
+      density_layout: spread
+      carry_bias: moderate
+    C3:
+      level: 3
+      carry_structure: density
+      target_carry_density: 0.75
+      density_layout: spread
+      carry_bias: moderate
+    C4:
+      level: 4
+      carry_structure: density
+      target_carry_density: 1.0
+      density_layout: spread
+      carry_bias: high
+  n_addends:
+    N3: { n_addends: 3 }
+    N4: { n_addends: 4 }

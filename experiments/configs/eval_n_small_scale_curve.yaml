@@ -1,0 +1,21 @@
+# Dense N curve for small open models under easier (F=4, ρ=0.25).
+dataset: experiments/data/dataset_n_small_scale_curve.jsonl
+output_dir: experiments/results/n_small_scale_curve
+
+models:
+  - ollama-qwen2.5-1.5b
+  - ollama-qwen2.5-3b
+  - ollama-qwen2.5-7b
+
+conditions:
+  - direct
+
+sampling:
+  temperatures: [0.0]
+  n_samples: 1
+  seed: 0
+  max_tokens: 256
+
+dry_run: false
+rasp_report: experiments/results/n_small_scale_curve/rasp_difficulty.json
+scale_join: experiments/results/n_small_scale_curve/rasp_scale_join.json

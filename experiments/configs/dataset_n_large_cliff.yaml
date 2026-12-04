@@ -1,0 +1,41 @@
+# Large-model N critical-point probe.
+#
+# API models stay high until ~N=6–8, then drop steeply through N=8–12
+# (N50≈10). Coarse steps {8,10,12,16} undersample the cliff (v4-pro even
+# looked non-monotone at N=10 with n=24).
+#
+# Densify the transition under the same mid setting as the hard N probe:
+#   F=6, ρ=0.5, A=0
+#   N ∈ {6,7,8,9,10,11,12,14}
+#   32 / level → 8×32 = 256 examples
+seed: 818
+output: experiments/data/dataset_n_large_cliff.jsonl
+expand_factorial: true
+per_cluster_count: 32
+
+defaults:
+  int_digits_min: 1
+  int_digits_max: 2
+  allow_negative: false
+  aligned: true
+  alignment_level: 0
+
+factors:
+  frac:
+    F1: { level: 1, frac_digits: 6, frac_digits_min: 6, frac_digits_max: 6 }
+  carry:
+    C2:
+      level: 2
+      carry_structure: density
+      target_carry_density: 0.50
+      density_layout: spread
+      carry_bias: moderate
+  n_addends:
+    N6:  { n_addends: 6 }
+    N7:  { n_addends: 7 }
+    N8:  { n_addends: 8 }
+    N9:  { n_addends: 9 }
+    N10: { n_addends: 10 }
+    N11: { n_addends: 11 }
+    N12: { n_addends: 12 }
+    N14: { n_addends: 14 }

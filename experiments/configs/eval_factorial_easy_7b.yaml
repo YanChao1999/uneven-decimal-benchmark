@@ -1,0 +1,19 @@
+# Secondary A×C easy slice — add Qwen2.5-7B (missing from earlier vary_scale).
+dataset: experiments/data/dataset_factorial_easy.jsonl
+output_dir: experiments/results/factorial_easy_7b
+
+models:
+  - ollama-qwen2.5-7b
+
+conditions:
+  - direct
+
+sampling:
+  temperatures: [0.0]
+  n_samples: 1
+  seed: 0
+  max_tokens: 256
+
+dry_run: false
+rasp_report: experiments/results/factorial_easy_7b/rasp_difficulty.json
+scale_join: experiments/results/factorial_easy_7b/rasp_scale_join.json

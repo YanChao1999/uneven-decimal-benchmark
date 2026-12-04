@@ -1,0 +1,17 @@
+{
+  "formula": "logit(acc)~a+b*log(S)+c*N+d*log(S)*N",
+  "a": -0.8976170223876164,
+  "b": 4.120664098264835,
+  "c": -0.9041358212845658,
+  "d": -0.4287324504335337,
+  "R2": 0.8985567695005757,
+  "n": 25,
+  "models": {
+    "Qwen2.5-1.5B": 1.5,
+    "Qwen2.5-3B": 3.0,
+    "Qwen2.5-7B": 7.0,
+    "Llama3.2-3B": 3.2,
+    "Gemma2-2B": 2.0
+  },
+  "source": "paper/data/paper_stats.json marginals N"
+}

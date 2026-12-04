@@ -1,0 +1,24 @@
+# Density grid with DeepSeek thinking DISABLED (no hidden reasoning_content).
+# Requires DEEPSEEK_API_KEY with balance; compare vs thinking-enabled runs.
+dataset: experiments/data/dataset_factorial_grid_carry_density.jsonl
+output_dir: experiments/results/grid_density_nothink
+
+models:
+  - deepseek-flash-nothink
+  - deepseek-v4-pro-nothink
+  - deepseek-chat
+  - ollama-qwen2.5-3b
+  - ollama-qwen2.5-7b
+
+conditions:
+  - direct
+
+sampling:
+  temperatures: [0.0]
+  n_samples: 1
+  seed: 0
+  max_tokens: 256
+
+dry_run: false
+rasp_report: experiments/results/grid_density_nothink/rasp_difficulty.json
+scale_join: experiments/results/grid_density_nothink/rasp_scale_join.json

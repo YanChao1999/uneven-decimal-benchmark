@@ -1,0 +1,7 @@
+{
+  "dataset": "experiments/data/dataset_factorial_grid_carry_density.jsonl",
+  "n_verified": 60,
+  "lake_ok": true,
+  "returncode": 0,
+  "note": "native_decide sample of main density grid; full grid via verify_lean_cli --limit"
+}

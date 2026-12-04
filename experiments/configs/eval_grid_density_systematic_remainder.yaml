@@ -1,0 +1,18 @@
+# Resume: llama3.2 + gemma2 only (Ollama crashed mid-llama during full systematic).
+dataset: experiments/data/dataset_factorial_grid_carry_density.jsonl
+output_dir: experiments/results/grid_density_systematic_remainder
+
+models:
+  - ollama-llama3.2-3b
+  - ollama-gemma2-2b
+
+conditions:
+  - direct
+
+sampling:
+  temperatures: [0.0]
+  n_samples: 1
+  seed: 0
+  max_tokens: 256
+
+dry_run: false

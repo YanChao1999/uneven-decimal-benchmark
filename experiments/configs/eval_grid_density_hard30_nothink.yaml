@@ -1,0 +1,23 @@
+# Hard F≤30 density grid with thinking OFF and short max_tokens.
+# Fresh output dir (do not mix with thinking-enabled partial run).
+dataset: experiments/data/dataset_factorial_grid_density_hard30.jsonl
+output_dir: experiments/results/grid_density_hard30_nothink
+
+models:
+  - deepseek-flash
+  - deepseek-v4-pro
+  - deepseek-reasoner
+  - deepseek-chat
+
+conditions:
+  - direct
+
+sampling:
+  temperatures: [0.0]
+  n_samples: 1
+  seed: 0
+  max_tokens: 256
+
+dry_run: false
+rasp_report: experiments/results/grid_density_hard30_nothink/rasp_difficulty.json
+scale_join: experiments/results/grid_density_hard30_nothink/rasp_scale_join.json

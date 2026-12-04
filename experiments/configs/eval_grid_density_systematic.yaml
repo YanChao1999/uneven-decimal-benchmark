@@ -1,0 +1,30 @@
+# Systematic density-grid eval (ρ-carry, thinking OFF, short max_tokens).
+# All locally/API-available models; OpenAI/Cursor/HF skipped (no keys).
+dataset: experiments/data/dataset_factorial_grid_carry_density.jsonl
+output_dir: experiments/results/grid_density_systematic
+
+models:
+  # DeepSeek API (thinking disabled in models.yaml)
+  - deepseek-chat
+  - deepseek-flash
+  - deepseek-v4-pro
+  - deepseek-reasoner
+  # Ollama local scale + previously untested families
+  - ollama-qwen2.5-1.5b
+  - ollama-qwen2.5-3b
+  - ollama-qwen2.5-7b
+  - ollama-llama3.2-3b
+  - ollama-gemma2-2b
+
+conditions:
+  - direct
+
+sampling:
+  temperatures: [0.0]
+  n_samples: 1
+  seed: 0
+  max_tokens: 256
+
+dry_run: false
+rasp_report: experiments/results/grid_density_systematic/rasp_difficulty.json
+scale_join: experiments/results/grid_density_systematic/rasp_scale_join.json

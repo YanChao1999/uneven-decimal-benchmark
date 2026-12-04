@@ -1,0 +1,21 @@
+# 3-seed average of large-model N cliff (reduces Acc(N) jitter).
+dataset: experiments/data/dataset_n_large_cliff_multiseed.jsonl
+output_dir: experiments/results/n_large_cliff_multiseed_api
+
+models:
+  - deepseek-chat
+  - deepseek-flash
+  - deepseek-v4-pro
+
+conditions:
+  - direct
+
+sampling:
+  temperatures: [0.0]
+  n_samples: 1
+  seed: 0
+  max_tokens: 256
+
+dry_run: false
+rasp_report: experiments/results/n_large_cliff_multiseed_api/rasp_difficulty.json
+scale_join: experiments/results/n_large_cliff_multiseed_api/rasp_scale_join.json

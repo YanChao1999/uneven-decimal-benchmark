@@ -415,24 +415,27 @@ scale). Linear-interpolated half-accuracy chain lengths from completed probes:
 open models on hard $(F{=}6,\rho{=}0.5)$ give
 $N_{50}\!\approx\!2.95/3.16/4.15$ for $1.5$B/$3$B/$7$B
 (\texttt{n\_scale\_probe\_local.json}; floor by $N{\ge}6$);
-DeepSeek APIs on the coarse extended probe give
-$N_{50}\!\approx\!10.0/9.75/10.46$ (\texttt{n\_scale\_probe\_api.json}).
-A denser cliff sweep $N\in\{6,\ldots,12,14\}$ ($n{=}32$/level;
-\texttt{n\_large\_cliff\_api.json}, Figure~\ref{fig:ncliff}) revises
-$N_{50}\!\approx\!8.6/8.7/8.4$ for chat/flash/v4-pro and shows a steep drop
-through $N{\approx}7$--$12$, with a non-monotone rebound near $N{=}10$
-(wide CIs). Large models therefore share the same \emph{critical-point}
-shape as small models, with $N^{\star}$ shifted right; coarse grids can
-mis-locate $N_{50}$ by ${\sim}1$--$2$. We treat $N_{50}$ as a diagnostic
-coefficient, not a universal law.
+Figure~\ref{fig:nlarge} shows the DeepSeek \emph{large-model $N$ curve} at
+fixed $(F{=}6,\rho{=}0.5)$, thinking off. Early $N{=}2,4$ points come from the
+coarse probe ($n{=}24$); the cliff $N\in\{6,\ldots,12,14\}$ is a
+\emph{3-seed} average (seeds $818/919/1020$, $32$/seed $\Rightarrow$ pooled
+$n{=}96$; error bars $=$ seed SEM;
+\texttt{n\_large\_cliff\_multiseed\_api.json}).
+Seed-mean $N_{50}\!\approx\!10.25/10.20/10.00$ for chat/flash/v4-pro---close to
+the coarse extended probe (${\sim}9.8$--$10.5$) and smoother than a single dense
+seed (${\sim}8.4$--$8.7$), which had spuriously sharp jitter near $N{=}10$.
+After averaging, accuracy declines steadily through $N{\approx}7$--$14$ without a
+stable rebound. Large models share the same critical-point shape as small
+models (Figure~\ref{fig:nsmall}), with $N^{\star}$ shifted right.
 
 \begin{figure}[t]
 \centering
-\includegraphics[width=0.85\textwidth]{figures/fig_n_large_cliff.pdf}
-\caption{Dense $N$-cliff for DeepSeek APIs at fixed $(F{=}6,\rho{=}0.5)$,
-thinking off ($n{=}32$ per $N$; Wilson 95\% CI). Source:
-\texttt{n\_large\_cliff\_api.json}.}
-\label{fig:ncliff}
+\includegraphics[width=0.92\textwidth]{figures/fig_n_large_curve.pdf}
+\caption{Large-model $N$ curve for DeepSeek APIs at $(F{=}6,\rho{=}0.5)$,
+thinking off. Diamonds: 3-seed mean$\pm$SEM on the dense cliff ($n{=}32$ per
+seed). Faint early points: coarse probe ($N{=}2,4$). Source:
+\texttt{n\_large\_cliff\_multiseed\_api.json}.}
+\label{fig:nlarge}
 \end{figure}
 
 RASP depth/head sketches remain useful \emph{annotations} of why $N$ and long

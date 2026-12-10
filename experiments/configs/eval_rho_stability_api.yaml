@@ -1,0 +1,20 @@
+# ρ stability probe — API models (thinking off). Can run in parallel with Ollama.
+dataset: experiments/data/dataset_rho_stability_probe.jsonl
+output_dir: experiments/results/rho_stability_api
+
+models:
+  - deepseek-chat
+  - deepseek-flash
+
+conditions:
+  - direct
+
+sampling:
+  temperatures: [0.0]
+  n_samples: 1
+  seed: 0
+  max_tokens: 256
+
+dry_run: false
+rasp_report: experiments/results/rho_stability_api/rasp_difficulty.json
+scale_join: experiments/results/rho_stability_api/rasp_scale_join.json

@@ -1,0 +1,19 @@
+{
+  "checks": [
+    {
+      "dataset": "experiments/data/dataset_factorial_grid_carry_density.jsonl",
+      "n_examples": 60,
+      "lake_ok": true,
+      "returncode": 0,
+      "method": "native_decide via experiments.scripts.verify_lean_cli --limit 60"
+    },
+    {
+      "dataset": "experiments/data/dataset_factorial_easy.jsonl",
+      "n_examples": 200,
+      "lake_ok": true,
+      "returncode": 0,
+      "method": "native_decide via experiments.scripts.verify_lean_cli (full easy set)"
+    }
+  ],
+  "gold_labels": "Python exact decimal arithmetic in generator; Lean checks rational n/10^k equality"
+}

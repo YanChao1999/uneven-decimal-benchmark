@@ -1,0 +1,37 @@
+# Supplemental N×scale probe — isolate chain length under fixed F, ρ.
+#
+# Motivation: open models cliff near N≈2–4; API models still ~0.65–0.78 at N=8.
+# Extend N to read off an effective difficulty coefficient (e.g. N_50(S)).
+#
+# Fix: F=6, ρ=0.5 (spread), A=0. Vary N ∈ {2,4,6,8,10,12,16}.
+# 7 N-levels × 24 items = 168 examples (cheap enough for 7B + API).
+seed: 707
+output: experiments/data/dataset_n_scale_probe.jsonl
+expand_factorial: true
+per_cluster_count: 24
+
+defaults:
+  int_digits_min: 1
+  int_digits_max: 2
+  allow_negative: false
+  aligned: true
+  alignment_level: 0
+
+factors:
+  frac:
+    F1: { level: 1, frac_digits: 6, frac_digits_min: 6, frac_digits_max: 6 }
+  carry:
+    C2:
+      level: 2
+      carry_structure: density
+      target_carry_density: 0.50
+      density_layout: spread
+      carry_bias: moderate
+  n_addends:
+    N2:  { n_addends: 2 }
+    N4:  { n_addends: 4 }
+    N6:  { n_addends: 6 }
+    N8:  { n_addends: 8 }
+    N10: { n_addends: 10 }
+    N12: { n_addends: 12 }
+    N16: { n_addends: 16 }

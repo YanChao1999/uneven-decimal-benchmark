@@ -1,0 +1,30 @@
+{
+  "model": "ollama-qwen2.5-7b",
+  "n": 200,
+  "clusters": {
+    "A0C0": {
+      "n": 50,
+      "n_correct": 49,
+      "acc": 0.98,
+      "acc_pct": 98
+    },
+    "A0C1": {
+      "n": 50,
+      "n_correct": 44,
+      "acc": 0.88,
+      "acc_pct": 88
+    },
+    "A1C0": {
+      "n": 50,
+      "n_correct": 40,
+      "acc": 0.8,
+      "acc_pct": 80
+    },
+    "A1C1": {
+      "n": 50,
+      "n_correct": 39,
+      "acc": 0.78,
+      "acc_pct": 78
+    }
+  }
+}

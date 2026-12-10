@@ -1,0 +1,44 @@
+# Hard density grid to stress ceiling DeepSeek reasoners.
+# F up to 30 fractional digits; denser N; C = ρ ∈ {0, 0.5, 1.0}.
+seed: 404
+output: experiments/data/dataset_factorial_grid_density_hard30.jsonl
+expand_factorial: true
+per_cluster_count: 10
+
+defaults:
+  int_digits_min: 1
+  int_digits_max: 3
+  allow_negative: false
+  aligned: true
+  alignment_level: 0
+
+factors:
+  frac:
+    F0: { level: 0, frac_digits: 10, frac_digits_min: 10, frac_digits_max: 10 }
+    F1: { level: 1, frac_digits: 20, frac_digits_min: 20, frac_digits_max: 20 }
+    F2: { level: 2, frac_digits: 30, frac_digits_min: 30, frac_digits_max: 30 }
+  carry:
+    C0:
+      level: 0
+      carry_structure: density
+      target_carry_density: 0.0
+      density_layout: spread
+      carry_bias: low
+    C1:
+      level: 1
+      carry_structure: density
+      target_carry_density: 0.5
+      density_layout: spread
+      carry_bias: moderate
+    C2:
+      level: 2
+      carry_structure: density
+      target_carry_density: 1.0
+      density_layout: spread
+      carry_bias: high
+  n_addends:
+    N4: { n_addends: 4 }
+    N8: { n_addends: 8 }
+    N12: { n_addends: 12 }
+
+# 3×3×3 = 27 clusters × 10 = 270 examples

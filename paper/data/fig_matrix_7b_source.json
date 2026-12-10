@@ -1,0 +1,247 @@
+{
+  "source": "experiments/results/grid_density_systematic/raw_results.jsonl",
+  "model": "ollama-qwen2.5-7b",
+  "n": 720,
+  "cells": {
+    "F0C0N2": {
+      "correct": 12,
+      "n": 12
+    },
+    "F0C0N3": {
+      "correct": 11,
+      "n": 12
+    },
+    "F0C0N4": {
+      "correct": 6,
+      "n": 12
+    },
+    "F0C0N6": {
+      "correct": 4,
+      "n": 12
+    },
+    "F0C0N8": {
+      "correct": 0,
+      "n": 12
+    },
+    "F0C1N2": {
+      "correct": 12,
+      "n": 12
+    },
+    "F0C1N3": {
+      "correct": 12,
+      "n": 12
+    },
+    "F0C1N4": {
+      "correct": 8,
+      "n": 12
+    },
+    "F0C1N6": {
+      "correct": 1,
+      "n": 12
+    },
+    "F0C1N8": {
+      "correct": 0,
+      "n": 12
+    },
+    "F0C2N2": {
+      "correct": 12,
+      "n": 12
+    },
+    "F0C2N3": {
+      "correct": 12,
+      "n": 12
+    },
+    "F0C2N4": {
+      "correct": 9,
+      "n": 12
+    },
+    "F0C2N6": {
+      "correct": 1,
+      "n": 12
+    },
+    "F0C2N8": {
+      "correct": 0,
+      "n": 12
+    },
+    "F0C3N2": {
+      "correct": 12,
+      "n": 12
+    },
+    "F0C3N3": {
+      "correct": 12,
+      "n": 12
+    },
+    "F0C3N4": {
+      "correct": 10,
+      "n": 12
+    },
+    "F0C3N6": {
+      "correct": 0,
+      "n": 12
+    },
+    "F0C3N8": {
+      "correct": 0,
+      "n": 12
+    },
+    "F1C0N2": {
+      "correct": 12,
+      "n": 12
+    },
+    "F1C0N3": {
+      "correct": 11,
+      "n": 12
+    },
+    "F1C0N4": {
+      "correct": 3,
+      "n": 12
+    },
+    "F1C0N6": {
+      "correct": 1,
+      "n": 12
+    },
+    "F1C0N8": {
+      "correct": 0,
+      "n": 12
+    },
+    "F1C1N2": {
+      "correct": 12,
+      "n": 12
+    },
+    "F1C1N3": {
+      "correct": 10,
+      "n": 12
+    },
+    "F1C1N4": {
+      "correct": 4,
+      "n": 12
+    },
+    "F1C1N6": {
+      "correct": 0,
+      "n": 12
+    },
+    "F1C1N8": {
+      "correct": 0,
+      "n": 12
+    },
+    "F1C2N2": {
+      "correct": 12,
+      "n": 12
+    },
+    "F1C2N3": {
+      "correct": 12,
+      "n": 12
+    },
+    "F1C2N4": {
+      "correct": 5,
+      "n": 12
+    },
+    "F1C2N6": {
+      "correct": 0,
+      "n": 12
+    },
+    "F1C2N8": {
+      "correct": 0,
+      "n": 12
+    },
+    "F1C3N2": {
+      "correct": 11,
+      "n": 12
+    },
+    "F1C3N3": {
+      "correct": 10,
+      "n": 12
+    },
+    "F1C3N4": {
+      "correct": 5,
+      "n": 12
+    },
+    "F1C3N6": {
+      "correct": 0,
+      "n": 12
+    },
+    "F1C3N8": {
+      "correct": 0,
+      "n": 12
+    },
+    "F2C0N2": {
+      "correct": 12,
+      "n": 12
+    },
+    "F2C0N3": {
+      "correct": 9,
+      "n": 12
+    },
+    "F2C0N4": {
+      "correct": 3,
+      "n": 12
+    },
+    "F2C0N6": {
+      "correct": 0,
+      "n": 12
+    },
+    "F2C0N8": {
+      "correct": 0,
+      "n": 12
+    },
+    "F2C1N2": {
+      "correct": 12,
+      "n": 12
+    },
+    "F2C1N3": {
+      "correct": 10,
+      "n": 12
+    },
+    "F2C1N4": {
+      "correct": 6,
+      "n": 12
+    },
+    "F2C1N6": {
+      "correct": 0,
+      "n": 12
+    },
+    "F2C1N8": {
+      "correct": 0,
+      "n": 12
+    },
+    "F2C2N2": {
+      "correct": 12,
+      "n": 12
+    },
+    "F2C2N3": {
+      "correct": 12,
+      "n": 12
+    },
+    "F2C2N4": {
+      "correct": 2,
+      "n": 12
+    },
+    "F2C2N6": {
+      "correct": 0,
+      "n": 12
+    },
+    "F2C2N8": {
+      "correct": 0,
+      "n": 12
+    },
+    "F2C3N2": {
+      "correct": 12,
+      "n": 12
+    },
+    "F2C3N3": {
+      "correct": 7,
+      "n": 12
+    },
+    "F2C3N4": {
+      "correct": 1,
+      "n": 12
+    },
+    "F2C3N6": {
+      "correct": 0,
+      "n": 12
+    },
+    "F2C3N8": {
+      "correct": 0,
+      "n": 12
+    }
+  }
+}

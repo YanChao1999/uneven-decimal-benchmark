@@ -1,0 +1,19 @@
+# Optional 14B structural-C run (requires `ollama pull qwen2.5:14b`).
+dataset: experiments/data/dataset_factorial_grid_carry_struct.jsonl
+output_dir: experiments/results/grid_carry_struct_14b
+
+models:
+  - ollama-qwen2.5-14b
+
+conditions:
+  - direct
+
+sampling:
+  temperatures: [0.0]
+  n_samples: 1
+  seed: 0
+  max_tokens: 256
+
+dry_run: false
+rasp_report: experiments/results/grid_carry_struct_14b/rasp_difficulty.json
+scale_join: experiments/results/grid_carry_struct_14b/rasp_scale_join.json

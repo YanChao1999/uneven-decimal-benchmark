@@ -1,0 +1,27 @@
+# Carry-density F×C×N grid (ρ = carries / F).
+# Dataset: dataset_factorial_grid_carry_density.yaml (720 examples).
+dataset: experiments/data/dataset_factorial_grid_carry_density.jsonl
+output_dir: experiments/results/grid_density_multi
+
+models:
+  - deepseek-flash
+  - deepseek-v4-pro
+  - deepseek-chat
+  - deepseek-reasoner
+  - ollama-qwen2.5-1.5b
+  - ollama-qwen2.5-3b
+  - ollama-qwen2.5-7b
+
+conditions:
+  - direct
+
+sampling:
+  temperatures: [0.0]
+  n_samples: 1
+  seed: 0
+  # Short FINAL_ANSWER; DeepSeek thinking disabled in models.yaml
+  max_tokens: 256
+
+dry_run: false
+rasp_report: experiments/results/grid_density_multi/rasp_difficulty.json
+scale_join: experiments/results/grid_density_multi/rasp_scale_join.json

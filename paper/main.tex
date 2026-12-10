@@ -411,7 +411,21 @@ a + b\log S + c\,N + d\,(\log S)\,N
 \quad(R^{2}{=}0.899,\ n{=}25;\ \texttt{paper/data/logit\_scale\_N\_fit.json}),
 \]
 with negative $c,d$ (longer chains hurt; the hurt is only partially offset by
-scale). Linear-interpolated half-accuracy chain lengths from completed probes:
+scale). Figure~\ref{fig:logitN} plots the same main-grid $N$ marginals in
+accuracy and in logit space: cliffs become near-linear, and the fitted
+scale$\times N$ slopes separate cleanly by parameter count.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=0.95\textwidth]{figures/fig_logit_scale_N.pdf}
+\caption{Open-model main-grid $N$ marginals ($n{=}144$/level). Left: accuracy.
+Right: $\mathrm{logit}(\mathrm{Acc})$ with Acc clipped to $[10^{-3},1{-}10^{-3}]$;
+solid lines are the OLS fit above. Source: \texttt{paper\_stats.json},
+\texttt{logit\_scale\_N\_fit.json}.}
+\label{fig:logitN}
+\end{figure}
+
+Linear-interpolated half-accuracy chain lengths from completed probes:
 open models on hard $(F{=}6,\rho{=}0.5)$ give
 $N_{50}\!\approx\!2.95/3.16/4.15$ for $1.5$B/$3$B/$7$B
 (\texttt{n\_scale\_probe\_local.json}; floor by $N{\ge}6$);

@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import json
+import math
 from collections import defaultdict
 from pathlib import Path
 
@@ -155,7 +156,93 @@ def main() -> None:
     fig.savefig(FIG / "fig_thinking.pdf", bbox_inches="tight")
     fig.savefig(FIG / "fig_thinking.png", dpi=180, bbox_inches="tight")
     plt.close()
-    print("regenerated fig_marginals + fig_thinking from", DATA / "paper_stats.json")
+
+    # logit(Acc) vs N with scale×N OLS fit (open models, main-grid N marginals)
+    fit = json.loads((DATA / "logit_scale_N_fit.json").read_text())
+    open_models = fit["models"]
+    a, b, c, d = fit["a"], fit["b"], fit["c"], fit["d"]
+    eps = 1e-3
+    logit_colors = {
+        "Qwen2.5-1.5B": "#9ecae1",
+        "Qwen2.5-3B": "#6baed6",
+        "Qwen2.5-7B": "#08519c",
+        "Llama3.2-3B": "#fd8d3c",
+        "Gemma2-2B": "#74c476",
+    }
+    markers = {
+        "Qwen2.5-1.5B": "o",
+        "Qwen2.5-3B": "s",
+        "Qwen2.5-7B": "D",
+        "Llama3.2-3B": "^",
+        "Gemma2-2B": "v",
+    }
+    N_grid = np.linspace(2, 8, 80)
+    fig, axes = plt.subplots(1, 2, figsize=(9.6, 3.7), sharex=True)
+    ax_acc, ax_logit = axes
+    for short, S in open_models.items():
+        levels = sorted(marg[short]["N"])
+        xs = list(levels)
+        accs = [marg[short]["N"][lv]["acc"] for lv in levels]
+        logits = [math.log(min(max(p, eps), 1 - eps) / (1 - min(max(p, eps), 1 - eps))) for p in accs]
+        color = logit_colors[short]
+        marker = markers[short]
+        thick = 2.4 if short == "Qwen2.5-7B" else 1.4
+        ms = 7 if short == "Qwen2.5-7B" else 5
+        z = 5 if short == "Qwen2.5-7B" else 2
+        ax_acc.plot(
+            xs,
+            accs,
+            marker=marker,
+            lw=thick,
+            ms=ms,
+            color=color,
+            label=f"{short} ({S:g}B)",
+            zorder=z,
+        )
+        ax_logit.plot(
+            xs,
+            logits,
+            marker=marker,
+            lw=0,
+            ms=ms,
+            color=color,
+            label=f"{short} ({S:g}B)",
+            zorder=z,
+        )
+        ls = math.log(S)
+        yhat = a + b * ls + c * N_grid + d * ls * N_grid
+        ax_logit.plot(N_grid, yhat, color=color, lw=thick, alpha=0.85, zorder=z - 1)
+    ax_acc.axhline(0.5, color="#888", ls="--", lw=1)
+    ax_acc.set_ylabel("Accuracy")
+    ax_acc.set_title("Main-grid $N$ marginals")
+    ax_acc.set_ylim(-0.02, 1.05)
+    ax_acc.set_xticks([2, 3, 4, 6, 8])
+    ax_acc.grid(True, alpha=0.3)
+    ax_logit.axhline(0.0, color="#888", ls="--", lw=1)  # Acc=0.5
+    ax_logit.set_ylabel(r"logit(Acc)")
+    ax_logit.set_title(rf"Fit $R^2={fit['R2']:.3f}$ (lines)")
+    ax_logit.set_xticks([2, 3, 4, 6, 8])
+    ax_logit.grid(True, alpha=0.3)
+    for ax in axes:
+        ax.set_xlabel("Chain length $N$")
+    handles, labels = ax_acc.get_legend_handles_labels()
+    fig.legend(
+        handles,
+        labels,
+        loc="upper center",
+        ncol=5,
+        fontsize=8,
+        bbox_to_anchor=(0.5, 1.08),
+        frameon=True,
+    )
+    fig.tight_layout()
+    fig.savefig(FIG / "fig_logit_scale_N.pdf", bbox_inches="tight")
+    fig.savefig(FIG / "fig_logit_scale_N.png", dpi=180, bbox_inches="tight")
+    plt.close()
+    print(
+        "regenerated fig_marginals + fig_thinking + fig_logit_scale_N from",
+        DATA / "paper_stats.json",
+    )
 
 
 if __name__ == "__main__":
